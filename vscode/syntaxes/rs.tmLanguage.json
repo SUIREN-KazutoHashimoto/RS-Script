@@ -1,0 +1,32 @@
+{
+  "name": "RS Script",
+  "scopeName": "source.rsscript",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "name": "variable.other.rsscript", "match": "\\$[A-Za-z_][A-Za-z_0-9]*" },
+    { "name": "keyword.control.rsscript", "match": "\\b(?:if|elif|else|end|for|in|repeat|return|call|emit)\\b" },
+    { "name": "storage.modifier.rsscript", "match": "\\b(?:val|ref)\\b" },
+    { "name": "storage.type.rsscript", "match": "\\b(?:num|text|bool|time|date|datetime|void|list)\\b" },
+    { "name": "storage.type.declaration.rsscript", "match": "\\b(?:rs|class|declare|set|Function)\\b" },
+    { "name": "constant.language.boolean.rsscript", "match": "\\b(?:true|false)\\b" },
+    { "name": "keyword.operator.rsscript", "match": "\\b(?:and|or|not)\\b|==|!=|<=|>=|[+*/%<>=-]" },
+    { "name": "constant.numeric.duration.rsscript", "match": "\\b[0-9]+(?:\\.[0-9]+)?(?:ms|s|m|h)\\b" },
+    { "name": "constant.numeric.rsscript", "match": "\\b[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\\b" },
+    { "name": "entity.name.function.rsscript", "match": "\\b[A-Za-z_][A-Za-z_0-9]*(?=\\s*\\()" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.rsscript", "begin": "//", "end": "$" },
+        { "name": "comment.block.rsscript", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.rsscript",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [{ "name": "constant.character.escape.rsscript", "match": "\\\\." }]
+    }
+  }
+}

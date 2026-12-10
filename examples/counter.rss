@@ -1,0 +1,14 @@
+rs 0.1.0
+
+class Counter
+  num value
+end
+
+Function void update(val Counter copy, ref Counter original)
+  set copy.value = $copy.value + 100
+  set original.value = $original.value + 1
+return
+
+declare Counter counter = Counter(41)
+call update($counter, ref $counter)
+emit $counter.value
