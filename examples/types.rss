@@ -1,0 +1,21 @@
+rs 0.1.0
+
+class Tally
+  num value
+  Function void add(val num amount)
+    set self.value = $self.value + $amount
+  return
+end
+
+declare list<num,text> scores = [[3, "alpha"], [5, "beta"]]
+set scores = append($scores, [7, "gamma"])
+declare Tally tally = Tally(0)
+for (num score, text label) in $scores
+  call $tally.add($score)
+  emit $label
+end
+emit $tally.value
+emit 0.1 + 0.2
+emit 1500ms
+emit date "2026-01-15"
+emit datetime "2026-01-15T09:30:00+09:00"

@@ -1,0 +1,57 @@
+{
+  "name": "rs-script",
+  "displayName": "RS Script (Alpha)",
+  "description": "RS Script alpha syntax highlighting, diagnostics, and compiler commands.",
+  "version": "0.1.0",
+  "publisher": "suiren",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages"],
+  "main": "./extension.js",
+  "extensionKind": ["workspace"],
+  "activationEvents": ["onLanguage:rs-script"],
+  "capabilities": {
+    "virtualWorkspaces": { "supported": false },
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Syntax highlighting is available; compiler commands and checks require Workspace Trust."
+    }
+  },
+  "contributes": {
+    "languages": [{
+      "id": "rs-script",
+      "aliases": ["RS Script", "RS"],
+      "extensions": [".rss"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{ "language": "rs-script", "scopeName": "source.rsscript", "path": "./syntaxes/rs.tmLanguage.json" }],
+    "commands": [
+      { "command": "rsScript.check", "title": "RS Script: Check Active File" },
+      { "command": "rsScript.build", "title": "RS Script: Compile Active File" },
+      { "command": "rsScript.run", "title": "RS Script: Run Active File" }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "rsScript.check", "when": "editorLangId == rs-script && isWorkspaceTrusted" },
+        { "command": "rsScript.build", "when": "editorLangId == rs-script && isWorkspaceTrusted" },
+        { "command": "rsScript.run", "when": "editorLangId == rs-script && isWorkspaceTrusted" }
+      ]
+    },
+    "configuration": {
+      "title": "RS Script",
+      "properties": {
+        "rsScript.pythonPath": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "User-level absolute path to a Python 3.10+ executable. Empty uses python on Windows or python3 on other platforms."
+        },
+        "rsScript.checkOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check saved RS Script files in trusted workspaces."
+        }
+      }
+    }
+  },
+  "scripts": { "test": "node --test test/*.test.js" }
+}

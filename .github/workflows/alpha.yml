@@ -1,0 +1,81 @@
+name: RS-Script alpha
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rs-alpha-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the exact revision
+        shell: bash
+        run: |
+          git init --initial-branch=work .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Test compiler and exercise both entry points
+        shell: bash
+        run: |
+          python3 -m unittest discover -s tests -v
+          node --test vscode/test/extension.test.js
+          python3 -B -m unittest discover -s vscode/test -v
+          python3 scripts/package.py
+          python3 rs.py check examples/counter.rss --json
+          python3 rs.py compile examples/counter.rss -o "$RUNNER_TEMP/counter.rsbc"
+          python3 rs.py run examples/counter.rss > "$RUNNER_TEMP/source.txt"
+          python3 rs.py run "$RUNNER_TEMP/counter.rsbc" > "$RUNNER_TEMP/compiled.txt"
+          diff -u "$RUNNER_TEMP/source.txt" "$RUNNER_TEMP/compiled.txt"
+          printf '42\n' > "$RUNNER_TEMP/expected.txt"
+          diff -u "$RUNNER_TEMP/expected.txt" "$RUNNER_TEMP/compiled.txt"
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the tested revision
+        shell: bash
+        run: |
+          git init --initial-branch=work .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Build assets and checksums
+        shell: bash
+        run: |
+          test "$(cat VERSION)" = "0.1.0-alpha.1"
+          python3 scripts/package.py
+      - name: Publish the alpha without replacing a release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=v0.1.0-alpha.1
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; not changing it."
+            exit 0
+          fi
+          existing_tag="$(git ls-remote --tags origin "refs/tags/$tag")"
+          if [ -n "$existing_tag" ]; then
+            echo "Tag exists without a release. Resolve the existing tag before publishing."
+            exit 1
+          fi
+          gh release create "$tag" dist/*.zip dist/*.vsix dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "RS-Script $tag" --notes-file CHANGELOG.md --prerelease --latest=false
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName,assets,url
